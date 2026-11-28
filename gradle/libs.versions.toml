@@ -1,6 +1,6 @@
 [versions]
 # https://fabricmc.net/develop
-fabric-loom = "1.17-SNAPSHOT"
+fabric-loom = "1.18-SNAPSHOT"
 kotlin = "2.4.20"
 
 minecraft = "26.3"
