@@ -31,6 +31,8 @@ dependencies {
     implementation(libs.fabric.kotlin)
     api(libs.brigadier.kotlin)
     include(libs.brigadier.kotlin)
+
+    implementation("com.ptsmods:devlogin:3.5.1:fabric") // bruhhhhhhhhhhhhhhh
 }
 
 tasks {
