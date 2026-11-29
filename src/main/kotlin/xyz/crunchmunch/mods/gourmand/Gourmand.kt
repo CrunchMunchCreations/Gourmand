@@ -162,7 +162,12 @@ class Gourmand : ModInitializer {
             }
         }
 
-        AttackEntityCallback.EVENT.register { player, _, _, entity, _ ->
+        AttackEntityCallback.EVENT.register { player, _, hand, entity, _ ->
+            val stack = player.getItemInHand(hand)
+
+            if (!stack.isEmpty && player.cooldowns.isOnCooldown(stack))
+                return@register InteractionResult.PASS
+
             BehaviorTriggerTypes.triggerBehaviors(entity, player, BehaviorTriggerTypes.ATTACK)
             InteractionResult.PASS
         }
