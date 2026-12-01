@@ -11,10 +11,13 @@ import net.fabricmc.fabric.api.event.registry.DynamicRegistries
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking
+import net.fabricmc.loader.api.FabricLoader
+import net.fabricmc.loader.api.Version
 import net.minecraft.commands.Commands
 import net.minecraft.commands.arguments.EntityArgument
 import net.minecraft.commands.arguments.ResourceKeyArgument
 import net.minecraft.network.chat.Component
+import net.minecraft.network.chat.TextColor
 import net.minecraft.resources.Identifier
 import net.minecraft.world.InteractionResult
 import xyz.crunchmunch.mods.gourmand.api.*
@@ -155,8 +158,59 @@ class Gourmand : ModInitializer {
                                 sendSystemMessage(Component.literal(" - $modId v$version"))
                             }
 
-                            1
+                            mods.size
                         }
+                    }
+                }
+
+                literal("version") {
+                    argument("player", EntityArgument.players()) {
+                        executes { ctx ->
+                            val players = EntityArgument.getPlayers(ctx, "player")
+                            val serverVersion = FabricLoader.getInstance().getModContainer(MOD_ID).orElseThrow().metadata.version
+                            var playersWithGourmand = 0
+
+                            sendSystemMessage(Component.literal("Server has Gourmand v${serverVersion.friendlyString}"))
+
+                            for (player in players) {
+                                val mods = player.getAttached(GourmandEntityAttachments.MOD_IDS)
+                                val gourmandVersion = mods?.get(MOD_ID)
+
+                                if (gourmandVersion != null) {
+                                    val clientVersion = Version.parse(gourmandVersion)
+                                    playersWithGourmand++
+
+                                    sendSystemMessage(Component.literal(" - ")
+                                        .append(player.displayName)
+                                        .append(": v")
+                                        .append(
+                                            Component.literal(gourmandVersion)
+                                                .withColor(
+                                                    if (clientVersion == serverVersion)
+                                                        TextColor.GREEN
+                                                    else if (clientVersion > serverVersion)
+                                                        TextColor.YELLOW
+                                                    else
+                                                        TextColor.RED
+                                                )
+                                        )
+                                    )
+                                } else {
+                                    sendFailure(Component.literal(" - ")
+                                        .append(player.displayName)
+                                        .append(" does not have Gourmand installed!"))
+                                }
+                            }
+
+                            playersWithGourmand
+                        }
+                    }
+
+                    executes {
+                        val version = FabricLoader.getInstance().getModContainer(MOD_ID).orElseThrow().metadata.version.friendlyString
+                        sendSystemMessage(Component.literal("Gourmand on server: v$version"))
+
+                        1
                     }
                 }
             }
