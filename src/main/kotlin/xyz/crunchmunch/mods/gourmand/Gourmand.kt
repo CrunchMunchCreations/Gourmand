@@ -1,6 +1,7 @@
 package xyz.crunchmunch.mods.gourmand
 
 import com.mojang.brigadier.Message
+import com.mojang.brigadier.arguments.StringArgumentType
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType
 import de.phyrone.brig.wrapper.literal
 import net.fabricmc.api.ModInitializer
@@ -14,6 +15,7 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking
 import net.fabricmc.loader.api.FabricLoader
 import net.fabricmc.loader.api.Version
 import net.minecraft.commands.Commands
+import net.minecraft.commands.SharedSuggestionProvider
 import net.minecraft.commands.arguments.EntityArgument
 import net.minecraft.commands.arguments.ResourceKeyArgument
 import net.minecraft.network.chat.Component
@@ -165,6 +167,67 @@ class Gourmand : ModInitializer {
 
                 literal("version") {
                     argument("player", EntityArgument.players()) {
+                        argument("mod_id", StringArgumentType.word()) {
+                            suggest { ctx ->
+                                val modIds = mutableSetOf<String>()
+
+                                for (player in ctx.source.server.playerList.players) {
+                                    player.getAttached(GourmandEntityAttachments.MOD_IDS)?.keys?.let {
+                                        modIds += it
+                                    }
+                                }
+
+                                SharedSuggestionProvider.suggest(modIds, this)
+                            }
+
+                            executes { ctx ->
+                                val players = EntityArgument.getPlayers(ctx, "player")
+                                val modId = StringArgumentType.getString(ctx, "mod_id")
+
+                                val serverVersion = FabricLoader.getInstance().getModContainer(modId).map { it.metadata.version }.orElse(null)
+                                var playersWithGourmand = 0
+
+                                if (serverVersion == null)
+                                    sendFailure(Component.literal("Server does not have $modId installed!"))
+                                else
+                                    sendSystemMessage(Component.literal("Server has $modId version ${serverVersion.friendlyString}"))
+
+                                for (player in players) {
+                                    val mods = player.getAttached(GourmandEntityAttachments.MOD_IDS)
+                                    val clientModVersion = mods?.get(modId)
+
+                                    if (clientModVersion != null) {
+                                        val clientVersion = Version.parse(clientModVersion)
+                                        playersWithGourmand++
+
+                                        sendSystemMessage(Component.literal(" - ")
+                                            .append(player.displayName)
+                                            .append(": v")
+                                            .append(
+                                                Component.literal(clientModVersion)
+                                                    .withColor(
+                                                        if (serverVersion == null)
+                                                            TextColor.WHITE
+                                                        else if (clientVersion == serverVersion)
+                                                            TextColor.GREEN
+                                                        else if (clientVersion > serverVersion)
+                                                            TextColor.YELLOW
+                                                        else
+                                                            TextColor.RED
+                                                    )
+                                            )
+                                        )
+                                    } else {
+                                        sendFailure(Component.literal(" - ")
+                                            .append(player.displayName)
+                                            .append(" does not have mod ID $modId installed!"))
+                                    }
+                                }
+
+                                0
+                            }
+                        }
+
                         executes { ctx ->
                             val players = EntityArgument.getPlayers(ctx, "player")
                             val serverVersion = FabricLoader.getInstance().getModContainer(MOD_ID).orElseThrow().metadata.version
