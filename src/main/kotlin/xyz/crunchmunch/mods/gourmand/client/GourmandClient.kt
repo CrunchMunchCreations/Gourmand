@@ -5,6 +5,7 @@ import de.phyrone.brig.wrapper.getArgument
 import de.phyrone.brig.wrapper.literal
 import net.fabricmc.api.ClientModInitializer
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelExtractionEvents
@@ -69,6 +70,18 @@ class GourmandClient : ClientModInitializer {
         ClientPlayNetworking.registerGlobalReceiver(IgnoredBlockUpdateListPacket.TYPE) { packet, ctx ->
             for (state in packet.states) {
                 IgnoredBlockUpdateRegistry.registerState(state)
+            }
+        }
+
+        var lastPos = Vec3.ZERO
+
+        ClientTickEvents.END_CLIENT_TICK.register { client ->
+            val camera = client.cameraEntity
+            if (camera != null && camera != client.player) { // only trigger if actively spectating someone
+                if (camera.position() != lastPos) {
+                    lastPos = camera.position()
+                    client.framerateLimitTracker.onInputReceived()
+                }
             }
         }
 
