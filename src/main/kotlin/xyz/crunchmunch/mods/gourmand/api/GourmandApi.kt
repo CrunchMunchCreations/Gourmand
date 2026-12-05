@@ -2,6 +2,7 @@ package xyz.crunchmunch.mods.gourmand.api
 
 import net.minecraft.resources.Identifier
 import net.minecraft.server.level.ServerLevel
+import net.minecraft.world.entity.player.Player
 import xyz.crunchmunch.mods.gourmand.api.debug.DebugArea
 import xyz.crunchmunch.mods.gourmand.api.debug.DebugPath
 
@@ -35,5 +36,10 @@ object GourmandApi {
         existingAreaMap.remove(id)
 
         this.setAttached(GourmandLevelAttachments.DEBUG_AREAS, existingAreaMap)
+    }
+
+    @JvmStatic
+    fun Player.hasGourmand(): Boolean {
+        return this.hasAttached(GourmandEntityAttachments.HAS_GOURMAND)
     }
 }
