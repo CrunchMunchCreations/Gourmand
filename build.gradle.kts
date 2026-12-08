@@ -5,7 +5,7 @@ plugins {
 }
 
 group = "xyz.crunchmunch.mods"
-version = "1.1.2"
+version = "1.1.3"
 
 base {
     archivesName.set("gourmand")
