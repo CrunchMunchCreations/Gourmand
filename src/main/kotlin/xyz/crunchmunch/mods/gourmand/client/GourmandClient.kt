@@ -8,8 +8,10 @@ import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallba
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelExtractionEvents
 import net.fabricmc.loader.api.FabricLoader
+import net.minecraft.client.Minecraft
 import net.minecraft.commands.Commands
 import net.minecraft.commands.arguments.ResourceArgument
 import net.minecraft.core.Holder
@@ -21,6 +23,7 @@ import net.minecraft.network.chat.Component
 import net.minecraft.network.syncher.EntityDataAccessor
 import net.minecraft.world.entity.EntityType
 import net.minecraft.world.phys.Vec3
+import xyz.crunchmunch.mods.gourmand.Gourmand
 import xyz.crunchmunch.mods.gourmand.api.GourmandLevelAttachments
 import xyz.crunchmunch.mods.gourmand.api.IgnoredBlockUpdateRegistry
 import xyz.crunchmunch.mods.gourmand.network.clientbound.IgnoredBlockUpdateListPacket
@@ -139,6 +142,27 @@ class GourmandClient : ClientModInitializer {
                             Gizmos.billboardTextOverMob(entity, row++, "${serializerField.name}: ${entity.entityData.get(serializerField.get(null) as EntityDataAccessor<*>)}", -1, 0.25f)
                                 .setAlwaysOnTop()
                                 .persistForMillis(10)
+                        }
+                    }
+                }
+            }
+        }
+
+        HudElementRegistry.addLast(Gourmand.id("debug/spectated_serializers")) { graphics, deltaTracker ->
+            val player = Minecraft.getInstance().player
+
+            if (player != null) {
+                val camera = Minecraft.getInstance().cameraEntity
+
+                if (camera != null && camera != player) {
+                    if (debugShowSerializers.contains(camera.type)) {
+                        val font = Minecraft.getInstance().font
+                        var y = 0
+
+                        graphics.text(font, "Spectated entity: ${camera.type.builtInRegistryHolder().key().identifier()}", 0, y, -1); y += font.lineHeight
+                        val serializers = entityDataSerializers.get(camera::class.java)
+                        for (serializerField in serializers) {
+                            graphics.text(font, "${serializerField.name}: ${camera.entityData.get(serializerField.get(null) as EntityDataAccessor<*>)}", 0, y, -1); y += font.lineHeight
                         }
                     }
                 }
