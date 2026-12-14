@@ -12,7 +12,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelExtractionEvents
 import net.fabricmc.loader.api.FabricLoader
 import net.minecraft.client.Minecraft
-import net.minecraft.commands.Commands
+import net.minecraft.commands.CommandPermissionLevels
 import net.minecraft.commands.arguments.ResourceArgument
 import net.minecraft.core.Holder
 import net.minecraft.core.registries.Registries
@@ -148,7 +148,7 @@ class GourmandClient : ClientModInitializer {
             }
         }
 
-        HudElementRegistry.addLast(Gourmand.id("debug/spectated_serializers")) { graphics, deltaTracker ->
+        HudElementRegistry.addLast(Gourmand.id("debug/spectated_serializers")) { graphics ->
             val player = Minecraft.getInstance().player
 
             if (player != null) {
@@ -172,11 +172,11 @@ class GourmandClient : ClientModInitializer {
         ClientCommandRegistrationCallback.EVENT.register { dispatcher, context ->
             dispatcher.literal("gourmandclient") {
                 literal("debug") {
-                    require { Commands.LEVEL_GAMEMASTERS.check(this.permissions()) }
+                    require { CommandPermissionLevels.LEVEL_GAMEMASTERS.check(this.permissions()) }
 
                     literal("serializers") {
                         literal("add") {
-                            argument("type", ResourceArgument.resource(context, Registries.ENTITY_TYPE)) {
+                            argument("type", ResourceArgument.resource(Registries.ENTITY_TYPE)) {
                                 executesNoResult {
                                     val type = it.getArgument<Holder.Reference<EntityType<*>>>("type")
 
@@ -189,7 +189,7 @@ class GourmandClient : ClientModInitializer {
                         }
 
                         literal("remove") {
-                            argument("type", ResourceArgument.resource(context, Registries.ENTITY_TYPE)) {
+                            argument("type", ResourceArgument.resource(Registries.ENTITY_TYPE)) {
                                 executesNoResult {
                                     val type = it.getArgument<Holder.Reference<EntityType<*>>>("type")
 

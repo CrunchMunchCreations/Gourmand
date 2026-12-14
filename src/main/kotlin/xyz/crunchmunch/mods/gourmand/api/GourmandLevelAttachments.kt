@@ -2,7 +2,7 @@ package xyz.crunchmunch.mods.gourmand.api
 
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType
-import net.minecraft.commands.Commands
+import net.minecraft.commands.CommandPermissionLevels
 import net.minecraft.network.codec.ByteBufCodecs
 import net.minecraft.resources.Identifier
 import xyz.crunchmunch.mods.gourmand.Gourmand
@@ -13,7 +13,7 @@ object GourmandLevelAttachments {
     @JvmField val DEBUG_PATHS: AttachmentType<Map<Identifier, DebugPath>> = AttachmentRegistry.create(Gourmand.id("debug/paths")) { builder ->
         builder.syncWith(ByteBufCodecs.map(::HashMap, Identifier.STREAM_CODEC, DebugPath.STREAM_CODEC)) { _, player ->
             player.checkPermission(GourmandPermissions.VISUALIZE_DEBUG_PATHS)
-                ?: Commands.LEVEL_GAMEMASTERS.check(player.permissions())
+                ?: CommandPermissionLevels.LEVEL_GAMEMASTERS.check(player.permissions())
         }
             .initializer { mapOf() }
     }
@@ -21,7 +21,7 @@ object GourmandLevelAttachments {
     @JvmField val DEBUG_AREAS: AttachmentType<Map<Identifier, DebugArea>> = AttachmentRegistry.create(Gourmand.id("debug/areas")) { builder ->
         builder.syncWith(ByteBufCodecs.map(::HashMap, Identifier.STREAM_CODEC, DebugArea.STREAM_CODEC)) { _, player ->
             player.checkPermission(GourmandPermissions.VISUALIZE_DEBUG_AREAS)
-                ?: Commands.LEVEL_GAMEMASTERS.check(player.permissions())
+                ?: CommandPermissionLevels.LEVEL_GAMEMASTERS.check(player.permissions())
         }
             .initializer { mapOf() }
     }

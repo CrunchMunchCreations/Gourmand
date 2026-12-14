@@ -1,8 +1,6 @@
 package xyz.crunchmunch.mods.gourmand
 
-import com.mojang.brigadier.Message
 import com.mojang.brigadier.arguments.StringArgumentType
-import com.mojang.brigadier.exceptions.DynamicCommandExceptionType
 import de.phyrone.brig.wrapper.literal
 import net.fabricmc.api.ModInitializer
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback
@@ -14,10 +12,10 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking
 import net.fabricmc.loader.api.FabricLoader
 import net.fabricmc.loader.api.Version
-import net.minecraft.commands.Commands
-import net.minecraft.commands.SharedSuggestionProvider
+import net.minecraft.commands.CommandPermissionLevels
 import net.minecraft.commands.arguments.EntityArgument
-import net.minecraft.commands.arguments.ResourceKeyArgument
+import net.minecraft.commands.arguments.ResourceArgument
+import net.minecraft.commands.suggestions.SuggestionContext
 import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.TextColor
 import net.minecraft.resources.Identifier
@@ -57,20 +55,15 @@ class Gourmand : ModInitializer {
 
         CommandRegistrationCallback.EVENT.register { dispatcher, _, _ ->
             dispatcher.literal("gourmand") {
-                require { Commands.LEVEL_GAMEMASTERS.check(permissions()) }
+                require { CommandPermissionLevels.LEVEL_GAMEMASTERS.check(permissions()) }
 
                 literal("behavior") {
                     literal("add") {
                         argument("entity", EntityArgument.entities()) {
-                            argument("behavior", ResourceKeyArgument.key(GourmandRegistryKeys.BEHAVIOR)) {
+                            argument("behavior", ResourceArgument.resource(GourmandRegistryKeys.BEHAVIOR)) {
                                 executes { ctx ->
                                     val entities = EntityArgument.getEntities(ctx, "entity")
-                                    val behaviorId = ResourceKeyArgument.getRegistryKey(ctx, "behavior", GourmandRegistryKeys.BEHAVIOR,
-                                        DynamicCommandExceptionType {
-                                            Message {
-                                                "Unknown behavior ID $it"
-                                            }
-                                        })
+                                    val behaviorId = ResourceArgument.getResource(ctx, "behavior", GourmandRegistryKeys.BEHAVIOR).key()
 
                                     var count = 0
                                     for (entity in entities) {
@@ -93,15 +86,10 @@ class Gourmand : ModInitializer {
 
                     literal("remove") {
                         argument("entity", EntityArgument.entities()) {
-                            argument("behavior_id", ResourceKeyArgument.key(GourmandRegistryKeys.BEHAVIOR)) {
+                            argument("behavior_id", ResourceArgument.resource(GourmandRegistryKeys.BEHAVIOR)) {
                                 executes { ctx ->
                                     val entities = EntityArgument.getEntities(ctx, "entity")
-                                    val behaviorId = ResourceKeyArgument.getRegistryKey(ctx, "behavior", GourmandRegistryKeys.BEHAVIOR,
-                                        DynamicCommandExceptionType {
-                                            Message {
-                                                "Unknown behavior ID $it"
-                                            }
-                                        })
+                                    val behaviorId = ResourceArgument.getResource(ctx, "behavior", GourmandRegistryKeys.BEHAVIOR).key()
 
                                     var count = 0
                                     for (entity in entities) {
@@ -177,7 +165,7 @@ class Gourmand : ModInitializer {
                                     }
                                 }
 
-                                SharedSuggestionProvider.suggest(modIds, this)
+                                SuggestionContext.suggest(modIds, this)
                             }
 
                             executes { ctx ->
